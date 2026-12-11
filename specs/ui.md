@@ -79,63 +79,63 @@ Spec source of truth for: экраны мобильного приложения
 - R2. Старт партии:
 - R2.1. verification=manual; Нажатие `rules.play` ведёт на `screen-names` — старт партии с опциональными именами участников.
 - R2.2. verification=manual; Экран `screen-names` позволяет добавлять и удалять строки участников, при этом хотя бы одна строка участника всегда присутствует.
-- R2.3. verification=scenario; Подтверждение старта создаёт партию из участников, представленных строками на момент подтверждения, и открывает первый ход на `screen-chunk`.
+- R2.3. verification=unit; Подтверждение старта создаёт партию из участников, представленных строками на момент подтверждения, и открывает первый ход на `screen-chunk`.
 - R2.4. verification=manual; Экран `screen-names` позволяет задать число кругов партии (`roundCount`); допускаются целые значения не менее единицы.
-- R2.5. verification=scenario; Партия создаётся с числом кругов, заданным на `screen-names` на момент подтверждения старта.
-- R2.6. verification=scenario; При открытии `screen-names` поле числа кругов предзаполнено вычисленным по текущему числу строк участников значением `defaultRoundCount`, и, пока пользователь не редактировал поле вручную, изменение числа строк пересчитывает значение по `defaultRoundCount`.
-- R2.7. verification=scenario; После ручной правки поля числа кругов введённое пользователем значение сохраняется и пересчётом по `defaultRoundCount` не затирается.
+- R2.5. verification=unit; Партия создаётся с числом кругов, заданным на `screen-names` на момент подтверждения старта.
+- R2.6. verification=unit; При открытии `screen-names` поле числа кругов предзаполнено вычисленным по текущему числу строк участников значением `defaultRoundCount`, и, пока пользователь не редактировал поле вручную, изменение числа строк пересчитывает значение по `defaultRoundCount`.
+- R2.7. verification=unit; После ручной правки поля числа кругов введённое пользователем значение сохраняется и пересчётом по `defaultRoundCount` не затирается.
 - R2.8. verification=manual; С `screen-names` доступен переход в архив по кнопке `rules.archive`, открывающий `screen-archive`.
 - R3. Возобновление партии:
-- R3.1. verification=scenario; При запуске с сохранённым черновиком незавершённой партии приложение показывает `dialog-resume`, и согласие открывает экран текущего хода с восстановленным состоянием партии.
-- R3.2. verification=scenario; Отказ от продолжения в `dialog-resume` открывает старт новой партии на `screen-names`, и прежний черновик удаляется.
+- R3.1. verification=unit; При запуске с сохранённым черновиком незавершённой партии приложение показывает `dialog-resume`, и согласие открывает экран текущего хода с восстановленным состоянием партии.
+- R3.2. verification=unit; Отказ от продолжения в `dialog-resume` открывает старт новой партии на `screen-names`, и прежний черновик удаляется.
 - R3.3. verification=manual; За `dialog-resume` отображается `screen-rules`, и диалог модален: остальные действия приложения недоступны до выбора продолжения или отказа.
 - R4. Ввод реплики (`screen-chunk`):
 - R4.1. verification=manual; На первом ходе экран показывает `chunk.title.first`, на последующих ходах — `chunk.title.next`.
-- R4.2. verification=scenario; На каждом ходе после первого экран отображает `game/visible-tail` предыдущего участника и не отображает другие тексты партии.
+- R4.2. verification=unit; На каждом ходе после первого экран отображает `game/visible-tail` предыдущего участника и не отображает другие тексты партии.
 - R4.3. verification=manual; Поле ввода реплики ограничено `maxStoryChunkLength` символами, и превышающий лимит ввод не принимается.
-- R4.4. verification=scenario; Во время ввода отображается счётчик оставшихся символов `chunk.counter`.
-- R4.5. verification=scenario; Кнопка `chunk.done` неактивна, пока введённый текст не содержит ни одного непробельного символа.
+- R4.4. verification=unit; Во время ввода отображается счётчик оставшихся символов `chunk.counter`.
+- R4.5. verification=unit; Кнопка `chunk.done` неактивна, пока введённый текст не содержит ни одного непробельного символа.
 - R4.6. verification=manual; Введённый текст реплики можно править до нажатия `chunk.done`; после подтверждения реплика зафиксирована и не редактируется.
 - R4.7. verification=manual; На `screen-chunk` доступна кнопка `chunk.finish`, ведущая на `screen-finish` для завершения партии.
 - R5. Ввод хвоста (`screen-tail`):
 - R5.1. verification=manual; Экран `screen-tail` показывает `tail.title` и поле ввода видимого хвоста.
 - R5.2. verification=manual; Поле ввода хвоста ограничено `maxVisibleTailLength` символами, и превышающий лимит ввод не принимается.
-- R5.3. verification=scenario; Во время ввода отображается счётчик оставшихся символов `tail.counter`.
-- R5.4. verification=scenario; Кнопка `tail.done` неактивна, пока введённый текст не содержит ни одного непробельного символа.
+- R5.3. verification=unit; Во время ввода отображается счётчик оставшихся символов `tail.counter`.
+- R5.4. verification=unit; Кнопка `tail.done` неактивна, пока введённый текст не содержит ни одного непробельного символа.
 - R5.5. verification=manual; Введённый текст хвоста можно править до нажатия `tail.done`; после подтверждения ход передаётся следующему участнику, и открывается `screen-chunk` следующего хода.
-- R5.6. verification=scenario; На `screen-tail` доступна кнопка `tail.finish`, ведущая на `screen-finish`; подтверждённая реплика текущего хода при этом сохраняется в рассказе, а шаг хвоста отбрасывается.
-- R5.7. verification=scenario; На каждом ходе после первого экран `screen-tail` отображает `game/visible-tail` предыдущего участника, а на первом ходе видимый хвост не отображается.
-- R5.8. verification=scenario; Экран `screen-tail` отображает подтверждённую `game/story-chunk` текущего хода, размещая её после `game/visible-tail` предыдущего участника (при его наличии, R5.7) и перед полем ввода видимого хвоста.
+- R5.6. verification=unit; На `screen-tail` доступна кнопка `tail.finish`, ведущая на `screen-finish`; подтверждённая реплика текущего хода при этом сохраняется в рассказе, а шаг хвоста отбрасывается.
+- R5.7. verification=unit; На каждом ходе после первого экран `screen-tail` отображает `game/visible-tail` предыдущего участника, а на первом ходе видимый хвост не отображается.
+- R5.8. verification=unit; Экран `screen-tail` отображает подтверждённую `game/story-chunk` текущего хода, размещая её после `game/visible-tail` предыдущего участника (при его наличии, R5.7) и перед полем ввода видимого хвоста.
 - R6. Завершение партии (`screen-finish`):
 - R6.1. verification=manual; Экран `screen-finish` предлагает два способа завершения: написать `game/final-reply` или выбрать `game/template-ending`.
 - R6.2. verification=manual; Поле ввода `game/final-reply` ограничено `maxStoryChunkLength` символами, и превышающий лимит ввод не принимается.
 - R6.3. verification=manual; Список шаблонных концовок отображается текстами из `templateEndingsByLanguage` для текущего языка интерфейса.
-- R6.4. verification=scenario; Выбор `game/template-ending` немедленно завершает партию без ввода финальной реплики.
+- R6.4. verification=unit; Выбор `game/template-ending` немедленно завершает партию без ввода финальной реплики.
 - R6.5. verification=manual; Экран `screen-finish` позволяет вернуться к прерванному обычному ходу без завершения партии.
-- R6.6. verification=scenario; Во время ввода `game/final-reply` отображается счётчик оставшихся символов `finish.counter`.
-- R6.7. verification=scenario; Кнопка `finish.done` неактивна, пока введённый текст финальной реплики не содержит ни одного непробельного символа.
-- R6.8. verification=scenario; На каждом ходе после первого экран `screen-finish` отображает `game/visible-tail` предыдущего участника и не отображает другие тексты партии.
-- R6.9. verification=scenario; При переходе с экрана ввода на `screen-finish` и обратно набранный, но не подтверждённый текст хода сохраняется.
-- R6.10. verification=scenario; На ходе завершения (`game/finishing-turn`) приложение сразу открывает `screen-finish`, минуя `screen-chunk` и `screen-tail`.
+- R6.6. verification=unit; Во время ввода `game/final-reply` отображается счётчик оставшихся символов `finish.counter`.
+- R6.7. verification=unit; Кнопка `finish.done` неактивна, пока введённый текст финальной реплики не содержит ни одного непробельного символа.
+- R6.8. verification=unit; На каждом ходе после первого экран `screen-finish` отображает `game/visible-tail` предыдущего участника и не отображает другие тексты партии.
+- R6.9. verification=unit; При переходе с экрана ввода на `screen-finish` и обратно набранный, но не подтверждённый текст хода сохраняется.
+- R6.10. verification=unit; На ходе завершения (`game/finishing-turn`) приложение сразу открывает `screen-finish`, минуя `screen-chunk` и `screen-tail`.
 - R7. Чтение рассказа (`screen-story`):
-- R7.1. verification=scenario; Сразу после завершения партии приложение открывает `screen-story` с полным текстом `game/finished-story`.
+- R7.1. verification=unit; Сразу после завершения партии приложение открывает `screen-story` с полным текстом `game/finished-story`.
 - R7.2. verification=manual; Авторство каждой `game/story-line` — как реплик, так и хвостов — отображается на `screen-story` только для участников с заданными именами.
 - R7.3. verification=manual; Кнопка `story.share` открывает системный диалог «Поделиться» с полным текстом рассказа.
 - R7.4. verification=manual; С `screen-story` доступны переходы `story.play-again` (новая партия через `screen-names`) и `story.archive` (открытие `screen-archive`).
 - R8. Архив (`screen-archive`):
-- R8.1. verification=scenario; Экран `screen-archive` показывает записи архива в порядке от новых к старым.
-- R8.2. verification=scenario; Выбор записи архива открывает её полный текст на экране `screen-story` с авторством по правилам R7.2.
+- R8.1. verification=unit; Экран `screen-archive` показывает записи архива в порядке от новых к старым.
+- R8.2. verification=unit; Выбор записи архива открывает её полный текст на экране `screen-story` с авторством по правилам R7.2.
 - R8.3. verification=manual; С `screen-archive` доступен возврат к экрану, из которого архив был открыт.
 - R9. Локализация:
 - R9.1. verification=manual; Все тексты интерфейса оформлены как `ui/string-resource`, и первая версия поставляется с наборами для всех языков из `uiLanguages`.
-- R9.2. verification=automated; Наборы `ui/string-resource` всех языков из `uiLanguages` содержат одинаковые множества ключей.
+- R9.2. verification=unit; Наборы `ui/string-resource` всех языков из `uiLanguages` содержат одинаковые множества ключей.
 - R9.3. verification=manual; Добавление нового языка не изменяет поведение приложения и сводится к добавлению набора `ui/string-resource` и текстов шаблонных концовок для этого языка в `templateEndingsByLanguage`.
 - R9.4. verification=manual; Язык интерфейса следует системному языку устройства; при неподдерживаемом системном языке используется `fallbackLanguage`.
-- R9.5. verification=automated; Множество ключей `templateEndingsByLanguage` совпадает с множеством языков `uiLanguages`.
+- R9.5. verification=unit; Множество ключей `templateEndingsByLanguage` совпадает с множеством языков `uiLanguages`.
 - R10. Правила в любой момент:
 - R10.1. verification=manual; С каждого игрового экрана — `screen-names`, `screen-chunk`, `screen-tail`, `screen-finish`, `screen-story`, `screen-archive` — доступен вызов правил по кнопке `rules.open`.
 - R10.2. verification=manual; Вызов правил открывает `dialog-rules` с текстом правил на текущем языке интерфейса и явным возвратом `rules.back`.
-- R10.3. verification=scenario; Возврат из `dialog-rules` восстанавливает состояние вызвавшего экрана и партии без потерь, включая неподтверждённый ввод.
+- R10.3. verification=unit; Возврат из `dialog-rules` восстанавливает состояние вызвавшего экрана и партии без потерь, включая неподтверждённый ввод.
 
 ## Examples
 
