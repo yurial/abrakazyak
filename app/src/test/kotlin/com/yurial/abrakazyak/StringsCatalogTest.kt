@@ -27,7 +27,8 @@ class StringsCatalogTest {
         val specKeys: Set<String> = setOf(
             "rules.title", "rules.body", "rules.play", "rules.open", "rules.back",
             "rules.archive", "names.title", "names.hint", "names.add", "names.rounds",
-            "names.start", "chunk.title.first", "chunk.title.next", "chunk.counter",
+            "names.start", "turn.header", "turn.player-fallback", "chunk.title.first",
+            "chunk.title.next", "chunk.counter",
             "chunk.done", "chunk.finish", "tail.title", "tail.counter", "tail.done",
             "tail.finish", "finish.title", "finish.write", "finish.template",
             "finish.counter", "finish.done", "story.title", "story.share",
@@ -50,7 +51,9 @@ class StringsCatalogTest {
     @Test
     fun russianValuesMatchSpecVerbatim() {
         // Русский текст — дословно из таблицы Interface specs/ui.md; фрагменты в
-        // обратных кавычках (`recommendedMaxPlayers`, счётчик N) — формат %1$d.
+        // обратных кавычках (`recommendedMaxPlayers`, счётчик N) — формат %1$d;
+        // N в `turn.header` — имя участника (%1$s), N в `turn.player-fallback` —
+        // номер в очереди (%1$d).
         val expected: Map<String, String> = mapOf(
             "rules.title" to "Правила игры",
             "rules.body" to "Передавайте телефон по кругу. Каждый игрок продолжает общую историю, видя только маленький кусочек предыдущей фразы, и оставляет кусочек для следующего. Рекомендуем играть компанией до %1\$d человек.",
@@ -63,6 +66,8 @@ class StringsCatalogTest {
             "names.add" to "Добавить участника",
             "names.rounds" to "Число кругов",
             "names.start" to "Начать игру",
+            "turn.header" to "Ход: %1\$s",
+            "turn.player-fallback" to "Участник %1\$d",
             "chunk.title.first" to "Начни свою историю! То, что ты сейчас пишешь, видишь только ты",
             "chunk.title.next" to "Продолжи историю",
             "chunk.counter" to "Осталось символов: %1\$d",
@@ -96,7 +101,8 @@ class StringsCatalogTest {
     fun englishValuesMatchSpecVerbatim() {
         // Английский текст — дословно из колонки English таблицы Interface
         // specs/ui.md; фрагменты в обратных кавычках (`recommendedMaxPlayers`,
-        // счётчик N) — формат %1$d, по образцу русской проверки выше.
+        // счётчик N) — формат %1$d, N в `turn.header` — имя (%1$s), N в
+        // `turn.player-fallback` — номер (%1$d), по образцу русской проверки выше.
         val expected: Map<String, String> = mapOf(
             "rules.title" to "How to play",
             "rules.body" to "Pass the phone around. Each player continues the story, seeing only a small piece of the previous line, and leaves a piece for the next player. We recommend playing in a group of up to %1\$d people.",
@@ -109,6 +115,8 @@ class StringsCatalogTest {
             "names.add" to "Add player",
             "names.rounds" to "Rounds",
             "names.start" to "Start game",
+            "turn.header" to "Turn: %1\$s",
+            "turn.player-fallback" to "Player %1\$d",
             "chunk.title.first" to "Start your story! Only you can see what you are writing now",
             "chunk.title.next" to "Continue the story",
             "chunk.counter" to "Characters left: %1\$d",
@@ -141,15 +149,30 @@ class StringsCatalogTest {
     @Test
     fun substitutionConventionUsesFormatArguments() {
         fun resKey(specKey: String): String = specKey.replace('.', '_').replace('-', '_')
+        // Числовые аргументы: `recommendedMaxPlayers`, счётчик N и номер
+        // участника в очереди в `turn.player-fallback` (ui Interface, R11.3).
+        val digitKeys: List<String> = listOf(
+            "rules.body", "chunk.counter", "tail.counter", "finish.counter", "turn.player-fallback",
+        )
+        // `turn.header` получает имя текущего участника — строковый аргумент
+        // (ui R11.2); резервный текст подставляется в него как %1$s.
+        val stringKeys: List<String> = listOf("turn.header")
+        val formatKeys: Set<String> = (digitKeys + stringKeys).map { specKey -> resKey(specKey) }.toSet()
         for (catalog in listOf(defaultCatalog, englishCatalog)) {
-            for (key in listOf("rules.body", "chunk.counter", "tail.counter", "finish.counter")) {
+            for (key in digitKeys) {
                 kotlin.test.assertTrue(
                     catalog[resKey(key)]?.contains("%1\$d") == true,
                     "$key must contain a %1\$d format argument",
                 )
             }
+            for (key in stringKeys) {
+                kotlin.test.assertTrue(
+                    catalog[resKey(key)]?.contains("%1\$s") == true,
+                    "$key must contain a %1\$s format argument",
+                )
+            }
             for ((key, value) in catalog) {
-                if (key !in listOf("rules_body", "chunk_counter", "tail_counter", "finish_counter")) {
+                if (key !in formatKeys) {
                     kotlin.test.assertTrue(!value.contains('%'), "$key must not contain stray format specifiers")
                 }
             }

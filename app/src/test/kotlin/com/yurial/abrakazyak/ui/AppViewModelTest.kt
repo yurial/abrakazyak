@@ -109,6 +109,23 @@ class AppViewModelTest {
     }
 
     @Test
+    fun matchSessionCarriesTurnHeaderThroughAppViewModel() { // ui R11.1, R11.2
+        val drafts: FakeDraftStorage = FakeDraftStorage()
+        val archive: FakeArchiveStorage = FakeArchiveStorage()
+        val model: AppViewModel = vm(drafts, archive)
+        model.playClicked()
+        model.namesViewModel.onNameChange(0, "Аня")
+        model.namesViewModel.onRoundsChange("1")
+        model.confirmNames()
+        assertEquals(Screen.MATCH, model.state.value.screen)
+        assertEquals(
+            MatchViewModel.TurnHeader(playerName = "Аня", playerNumber = 1),
+            model.matchViewModel.state.value.turnHeader,
+            "состояние сессии, доступное через AppViewModel, несёт данные шапки текущего участника (R11.2)",
+        )
+    }
+
+    @Test
     fun playClickedOpensNames() {
         val model: AppViewModel = vm()
         model.playClicked()

@@ -32,9 +32,12 @@ class MatchViewModelTest {
         language: String = "ru",
         players: Int = 2,
         rounds: Int = 1,
+        names: List<String?>? = null,
     ): MatchViewModel {
         val model: MatchViewModel = vm(drafts, archive, language)
-        model.startNewMatch(List(players) { Participant(null) }, rounds)
+        val participants: List<Participant> =
+            names?.map { name: String? -> Participant(name) } ?: List(players) { Participant(null) }
+        model.startNewMatch(participants, rounds)
         return model
     }
 
@@ -143,6 +146,124 @@ class MatchViewModelTest {
             "реплика 1",
             state.match?.currentTurnChunk(),
             "подтверждённая реплика второго хода в состоянии (R5.8); порядок чтения «хвост, затем реплика» задаёт компоновка экрана",
+        )
+    }
+
+    @Test
+    fun turnHeaderShowsNamedParticipantOnChunkAndTailPhases() { // ui R11.1, R11.2
+        val model: MatchViewModel = started(names = listOf("Аня", null, "Борис"), rounds = 2)
+        val state = model.state.value
+        assertEquals(TurnPhase.AWAITING_CHUNK, state.match?.phase)
+        assertEquals(
+            MatchViewModel.TurnHeader(playerName = "Аня", playerNumber = 1),
+            state.turnHeader,
+            "шапка на экране реплики показывает имя текущего участника и номер в очереди (R11.2)",
+        )
+        model.onChunkDraftChange("реплика 0")
+        model.submitChunk()
+        assertEquals(TurnPhase.AWAITING_TAIL, model.state.value.match?.phase)
+        assertEquals(
+            MatchViewModel.TurnHeader(playerName = "Аня", playerNumber = 1),
+            model.state.value.turnHeader,
+            "шапка на экране хвоста показывает того же участника текущего хода (R11.2)",
+        )
+    }
+
+    @Test
+    fun turnHeaderFallsBackToQueueNumberForUnnamedParticipant() { // ui R11.3
+        val model: MatchViewModel = started(names = listOf("Аня", null, "Борис"), rounds = 2)
+        model.onChunkDraftChange("реплика 0")
+        model.submitChunk()
+        model.onTailDraftChange("хвост 0")
+        model.submitTail()
+        val state = model.state.value
+        assertEquals(TurnPhase.AWAITING_CHUNK, state.match?.phase)
+        assertEquals(
+            MatchViewModel.TurnHeader(playerName = null, playerNumber = 2),
+            state.turnHeader,
+            "без имени шапка несёт null-имя и порядковый номер участника в очереди с единицы (R11.3)",
+        )
+        model.onChunkDraftChange("реплика 1")
+        model.submitChunk()
+        assertEquals(
+            MatchViewModel.TurnHeader(playerName = null, playerNumber = 2),
+            model.state.value.turnHeader,
+            "шапка на экране хвоста для безымянного участника — резервный номер (R11.3)",
+        )
+        model.onTailDraftChange("хвост 1")
+        model.submitTail()
+        assertEquals(
+            MatchViewModel.TurnHeader(playerName = "Борис", playerNumber = 3),
+            model.state.value.turnHeader,
+            "именной участник третьей позиции очереди — имя и номер 3 (R11.2)",
+        )
+    }
+
+    @Test
+    fun turnHeaderNumberFollowsQueueSizeAndWrapsAround() { // ui R11.3 — номер при любом размере очереди
+        val model: MatchViewModel = started(players = 4, rounds = 2)
+        val totalTurns: Int = model.state.value.match?.totalTurns ?: error("match expected")
+        for (turn in 0 until totalTurns) {
+            assertEquals(
+                MatchViewModel.TurnHeader(playerName = null, playerNumber = turn % 4 + 1),
+                model.state.value.turnHeader,
+                "номер участника в очереди на ходу $turn: круг замыкается на номер 1 (game R1.5)",
+            )
+            if (turn == totalTurns - 1) break
+            model.onChunkDraftChange("реплика $turn")
+            model.submitChunk()
+            model.onTailDraftChange("хвост $turn")
+            model.submitTail()
+        }
+    }
+
+    @Test
+    fun turnHeaderOnFinishingTurnShowsCurrentParticipant() { // ui R11.1 — ход завершения
+        val model: MatchViewModel = started(names = listOf("Аня", null, "Борис"), rounds = 1)
+        model.onChunkDraftChange("реплика 0")
+        model.submitChunk()
+        model.onTailDraftChange("хвост 0")
+        model.submitTail()
+        model.onChunkDraftChange("реплика 1")
+        model.submitChunk()
+        model.onTailDraftChange("хвост 1")
+        model.submitTail()
+        val state = model.state.value
+        assertEquals(TurnPhase.AWAITING_FINISH, state.match?.phase)
+        assertEquals(Screen.FINISH, state.activeScreen)
+        assertEquals(
+            MatchViewModel.TurnHeader(playerName = "Борис", playerNumber = 3),
+            state.turnHeader,
+            "шапка на экране завершения показывает участника хода завершения (R11.1)",
+        )
+    }
+
+    @Test
+    fun turnHeaderNullWithoutSessionAndAfterFinish() { // ui R11.1 — шапка только на экранах хода
+        val model: MatchViewModel = vm()
+        assertNull(model.state.value.turnHeader, "без партии шапки нет")
+        // Партия из одного участника и одного круга стартует ходом завершения (game R1.10).
+        model.startNewMatch(listOf(Participant(null)), 1)
+        assertEquals(
+            MatchViewModel.TurnHeader(playerName = null, playerNumber = 1),
+            model.state.value.turnHeader,
+            "ход завершения единственного участника — резервный номер 1 (R11.3)",
+        )
+        val template = GameRules.templateEndings("ru").first()
+        model.finishWithTemplate(template.templateId)
+        assertNull(model.state.value.turnHeader, "после завершения партии шапки нет (R11.1)")
+    }
+
+    @Test
+    fun restoreCarriesTurnHeader() { // ui R11.1–R11.3 — возобновление партии
+        val model: MatchViewModel = vm()
+        model.restore(snapshotAwaitingTail())
+        val state = model.state.value
+        assertEquals(Screen.TAIL, state.activeScreen)
+        assertEquals(
+            MatchViewModel.TurnHeader(playerName = null, playerNumber = 1),
+            state.turnHeader,
+            "восстановленный ход на шаге хвоста несёт шапку текущего участника (R11.1)",
         )
     }
 

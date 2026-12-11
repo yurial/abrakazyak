@@ -1,6 +1,7 @@
 <resources>
     <!-- Abrakazyak UI string catalog (specs/ui.md, Interface), English set for uiLanguages.
-         `recommendedMaxPlayers` and the counter N are format arguments (%1$d). -->
+         `recommendedMaxPlayers` and counter N are format arguments (%1$d); N in `turn.header`
+         is the participant name (%1$s), N in `turn.player-fallback` is the queue number (%1$d). -->
     <string name="app_name">Abrakazyak</string>
     <string name="rules_title">How to play</string>
     <string name="rules_body">Pass the phone around. Each player continues the story, seeing only a small piece of the previous line, and leaves a piece for the next player. We recommend playing in a group of up to %1$d people.</string>
@@ -13,6 +14,8 @@
     <string name="names_add">Add player</string>
     <string name="names_rounds">Rounds</string>
     <string name="names_start">Start game</string>
+    <string name="turn_header">Turn: %1$s</string>
+    <string name="turn_player_fallback">Player %1$d</string>
     <string name="chunk_title_first">Start your story! Only you can see what you are writing now</string>
     <string name="chunk_title_next">Continue the story</string>
     <string name="chunk_counter">Characters left: %1$d</string>
