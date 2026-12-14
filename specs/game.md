@@ -51,38 +51,38 @@ Spec source of truth for: правила и игровой процесс игр
 ## Requirements
 
 - R1. Партия и участники:
-- R1.1. verification=automated; Партия может состоять из любого числа участников, начиная с одного; модель партии не накладывает верхнего предела на число участников.
+- R1.1. verification=unit; Партия может состоять из любого числа участников, начиная с одного; модель партии не накладывает верхнего предела на число участников.
 - R1.2. verification=manual; Игровые правила, предъявляемые игрокам, рекомендуют играть компанией не более `recommendedMaxPlayers` человек.
-- R1.3. verification=automated; Участник может иметь необязательное имя; отсутствие имён у части или всех участников не влияет на выполнение ходов.
-- R1.4. verification=automated; Каждый `game/story-chunk` связан с написавшим его участником, и связь доступна в `game/finished-story` после завершения партии.
-- R1.5. verification=automated; Список участников и их порядок задаются при старте партии, и ходы передаются по кругу: за последним участником снова следует первый.
-- R1.6. verification=automated; `startMatch` с пустым списком участников отклоняется кодом `game/empty-participants`.
-- R1.7. verification=automated; Партия создаётся с числом кругов `roundCount`; нецелые значения и значения менее единицы отклоняются кодом `game/invalid-round-count`.
-- R1.8. verification=automated; Если число кругов не задано при старте, партия создаётся с числом кругов `defaultRoundCount`, вычисляемым по числу участников согласно Configuration.
-- R1.9. verification=automated; Обычные ходы партии образуют полные круги `game/round` в порядке очереди, кроме последнего хода партии, который является ходом завершения вместо обычного хода последнего участника последнего круга (R1.10).
-- R1.10. verification=automated; Последний ход партии — ход завершения (`game/finishing-turn`): последний в очереди участник последнего круга завершает партию способом R3.2 или R3.3, не выполняя обычных шагов хода.
-- R1.11. verification=automated; Если число кругов не задано при старте, суммарное число текстов `game/story-chunk` обычных ходов и `game/ending` — без учёта входящих в рассказ `game/visible-tail` — не менее `minimumPlannedReplies`.
+- R1.3. verification=unit; Участник может иметь необязательное имя; отсутствие имён у части или всех участников не влияет на выполнение ходов.
+- R1.4. verification=unit; Каждый `game/story-chunk` связан с написавшим его участником, и связь доступна в `game/finished-story` после завершения партии.
+- R1.5. verification=unit; Список участников и их порядок задаются при старте партии, и ходы передаются по кругу: за последним участником снова следует первый.
+- R1.6. verification=unit; `startMatch` с пустым списком участников отклоняется кодом `game/empty-participants`.
+- R1.7. verification=unit; Партия создаётся с числом кругов `roundCount`; нецелые значения и значения менее единицы отклоняются кодом `game/invalid-round-count`.
+- R1.8. verification=unit; Если число кругов не задано при старте, партия создаётся с числом кругов `defaultRoundCount`, вычисляемым по числу участников согласно Configuration.
+- R1.9. verification=unit; Обычные ходы партии образуют полные круги `game/round` в порядке очереди, кроме последнего хода партии, который является ходом завершения вместо обычного хода последнего участника последнего круга (R1.10).
+- R1.10. verification=unit; Последний ход партии — ход завершения (`game/finishing-turn`): последний в очереди участник последнего круга завершает партию способом R3.2 или R3.3, не выполняя обычных шагов хода.
+- R1.11. verification=unit; Если число кругов не задано при старте, суммарное число текстов `game/story-chunk` обычных ходов и `game/ending` — без учёта входящих в рассказ `game/visible-tail` — не менее `minimumPlannedReplies`.
 - R2. Ход и тексты:
-- R2.1. verification=automated; Обычный ход состоит из двух шагов (`game/step`): ввод `game/story-chunk` и последующий ввод `game/visible-tail` для следующего участника.
-- R2.2. verification=automated; Видимый контекст (`game/visible-context`) первого хода пуст.
-- R2.3. verification=automated; Видимый контекст каждого хода после первого состоит только из `game/visible-tail`, написанного предыдущим участником, и не раскрывает другие тексты партии.
-- R2.4. verification=automated; Длина `game/story-chunk` не превышает `maxStoryChunkLength` символов.
-- R2.5. verification=automated; `game/story-chunk` содержит хотя бы один непробельный символ.
-- R2.6. verification=automated; Длина `game/visible-tail` не превышает `maxVisibleTailLength` символов.
-- R2.7. verification=automated; `game/visible-tail` содержит хотя бы один непробельный символ.
+- R2.1. verification=unit; Обычный ход состоит из двух шагов (`game/step`): ввод `game/story-chunk` и последующий ввод `game/visible-tail` для следующего участника.
+- R2.2. verification=unit; Видимый контекст (`game/visible-context`) первого хода пуст.
+- R2.3. verification=unit; Видимый контекст каждого хода после первого состоит только из `game/visible-tail`, написанного предыдущим участником, и не раскрывает другие тексты партии.
+- R2.4. verification=unit; Длина `game/story-chunk` не превышает `maxStoryChunkLength` символов.
+- R2.5. verification=unit; `game/story-chunk` содержит хотя бы один непробельный символ.
+- R2.6. verification=unit; Длина `game/visible-tail` не превышает `maxVisibleTailLength` символов.
+- R2.7. verification=unit; `game/visible-tail` содержит хотя бы один непробельный символ.
 - R3. Завершение партии:
-- R3.1. verification=automated; Любой участник может завершить партию досрочно на любом своём ходе до передачи хода.
-- R3.2. verification=automated; Первый способ завершения — `game/final-reply`: текст, подчиняющийся ограничениям R2.4 и R2.5 и становящийся концом `game/finished-story`.
-- R3.3. verification=automated; Второй способ завершения — выбор `game/template-ending` из списка `templateEndingsByLanguage` для заданного вызывающей стороной языка; выбранная концовка становится концом `game/finished-story`, а `game/final-reply` не пишется.
-- R3.4. verification=automated; Завершающий ход не содержит шага ввода `game/visible-tail`.
-- R3.5. verification=automated; Для каждого ключа языка из `templateEndingsByLanguage` список шаблонных концовок непуст.
-- R3.6. verification=automated; Операции завершения выполняются в окне текущего хода — до `submitTail` этого хода; завершение уже переданного хода отклоняется кодом `game/invalid-step`.
-- R3.7. verification=automated; Завершение до `submitChunk` текущего хода заменяет ход целиком: `game/story-chunk` этого хода не пишется.
-- R3.8. verification=automated; Завершение после `submitChunk` текущего хода сохраняет подтверждённую реплику в `game/finished-story` и отбрасывает шаг ввода `game/visible-tail`.
+- R3.1. verification=unit; Любой участник может завершить партию досрочно на любом своём ходе до передачи хода.
+- R3.2. verification=unit; Первый способ завершения — `game/final-reply`: текст, подчиняющийся ограничениям R2.4 и R2.5 и становящийся концом `game/finished-story`.
+- R3.3. verification=unit; Второй способ завершения — выбор `game/template-ending` из списка `templateEndingsByLanguage` для заданного вызывающей стороной языка; выбранная концовка становится концом `game/finished-story`, а `game/final-reply` не пишется.
+- R3.4. verification=unit; Завершающий ход не содержит шага ввода `game/visible-tail`.
+- R3.5. verification=unit; Для каждого ключа языка из `templateEndingsByLanguage` список шаблонных концовок непуст.
+- R3.6. verification=unit; Операции завершения выполняются в окне текущего хода — до `submitTail` этого хода; завершение уже переданного хода отклоняется кодом `game/invalid-step`.
+- R3.7. verification=unit; Завершение до `submitChunk` текущего хода заменяет ход целиком: `game/story-chunk` этого хода не пишется.
+- R3.8. verification=unit; Завершение после `submitChunk` текущего хода сохраняет подтверждённую реплику в `game/finished-story` и отбрасывает шаг ввода `game/visible-tail`.
 - R4. Готовый рассказ:
-- R4.1. verification=automated; `game/finished-story` составляется из всех `game/story-chunk`, всех `game/visible-tail` и `game/ending` в порядке их написания; каждая его часть — отдельная `game/story-line`.
-- R4.2. verification=automated; `game/visible-tail` входит в `game/finished-story` и предшествует `game/story-chunk`, который он начинает; хвост, не подтверждённый до завершения партии (R3.8), в рассказ не входит.
-- R4.3. verification=automated; `game/story-line`, содержащая `game/story-chunk` или `game/visible-tail`, несёт связь с написавшим её участником для отображения авторства.
+- R4.1. verification=unit; `game/finished-story` составляется из всех `game/story-chunk`, всех `game/visible-tail` и `game/ending` в порядке их написания; каждая его часть — отдельная `game/story-line`.
+- R4.2. verification=unit; `game/visible-tail` входит в `game/finished-story` и предшествует `game/story-chunk`, который он начинает; хвост, не подтверждённый до завершения партии (R3.8), в рассказ не входит.
+- R4.3. verification=unit; `game/story-line`, содержащая `game/story-chunk` или `game/visible-tail`, несёт связь с написавшим её участником для отображения авторства.
 
 ## Examples
 

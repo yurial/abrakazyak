@@ -26,10 +26,10 @@ import com.yurial.abrakazyak.core.game.GameRules
 import com.yurial.abrakazyak.core.game.TurnPhase
 
 /**
- * `screen-finish` (ui R6): два способа завершения (R6.1) — финальная реплика с
- * лимитом (R6.2) и счётчиком (R6.6) либо выбор шаблонной концовки текущего
- * языка с немедленным завершением (R6.3, R6.4); видимый хвост на ходе после
- * первого (R6.8); возврат к прерванному ходу (R6.5).
+ * `screen-finish` (ui R6): шапка текущего участника (R11.1–R11.3), два способа
+ * завершения (R6.1) — финальная реплика с лимитом (R6.2) и счётчиком (R6.6) либо
+ * выбор шаблонной концовки текущего языка с немедленным завершением (R6.3, R6.4);
+ * видимый хвост на ходе после первого (R6.8); возврат к прерванному ходу (R6.5).
  */
 @Composable
 fun FinishScreen(
@@ -49,6 +49,7 @@ fun FinishScreen(
     ) {
         ScreenHeader(
             title = stringResource(R.string.finish_title),
+            turnHeader = turnHeaderText(state.turnHeader),
             onRulesOpen = appViewModel::rulesOpened,
         )
         if (turnIndex > 0) {

@@ -23,9 +23,10 @@ import com.yurial.abrakazyak.R
 import com.yurial.abrakazyak.core.game.GameRules
 
 /**
- * `screen-chunk` (ui R4): заголовок первого/последующего хода (R4.1), видимый
- * хвост предыдущего участника — только он (R4.2), поле реплики с жёстким
- * лимитом (R4.3), счётчик (R4.4), кнопка `chunk.done` (R4.5) и `chunk.finish` (R4.7).
+ * `screen-chunk` (ui R4): шапка текущего участника (R11.1–R11.3), заголовок
+ * первого/последующего хода (R4.1), видимый хвост предыдущего участника — только
+ * он (R4.2), поле реплики с жёстким лимитом (R4.3), счётчик (R4.4), кнопка
+ * `chunk.done` (R4.5) и `chunk.finish` (R4.7).
  */
 @Composable
 fun ChunkScreen(
@@ -43,6 +44,7 @@ fun ChunkScreen(
     ) {
         ScreenHeader(
             title = stringResource(R.string.app_name),
+            turnHeader = turnHeaderText(state.turnHeader),
             onRulesOpen = appViewModel::rulesOpened,
         )
         Text(

@@ -51,6 +51,17 @@ class MatchViewModel(
     }
 
     /**
+     * Данные шапки текущего участника (ui R11.1–R11.3): [playerName] — имя
+     * `game/participant`, выполняющего текущий ход (null — имя не задано,
+     * game R1.3); [playerNumber] — его порядковый номер в очереди, начиная
+     * с единицы (порядок ходов по кругу, game R1.5).
+     */
+    data class TurnHeader(
+        val playerName: String?,
+        val playerNumber: Int,
+    )
+
+    /**
      * Состояние игровой сессии: [match] — текущая партия (null до старта);
      * [showFinishScreen] — экран завершения открыт с обычного хода (R4.7, R5.6)
      * либо ход завершения (R6.10); [chunkDraft], [tailDraft], [finishDraft] —
@@ -83,6 +94,22 @@ class MatchViewModel(
                     TurnPhase.AWAITING_FINISH -> Screen.FINISH
                     TurnPhase.FINISHED -> null
                 }
+            }
+
+        /**
+         * Шапка текущего участника (R11.1–R11.3): данные [TurnHeader] на фазах
+         * AWAITING_CHUNK / AWAITING_TAIL / AWAITING_FINISH — экранах реплики,
+         * хвоста и завершения, включая ход завершения (R6.10); null вне фаз хода
+         * (партия не начата либо завершена) — на остальных экранах шапки нет (R11.1).
+         */
+        val turnHeader: TurnHeader?
+            get() {
+                val current: Match = match ?: return null
+                val participant: Participant = current.currentParticipant ?: return null
+                return TurnHeader(
+                    playerName = participant.name,
+                    playerNumber = (current.turnIndex % current.participants.size) + 1,
+                )
             }
     }
 
